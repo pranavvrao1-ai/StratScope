@@ -25,7 +25,10 @@ export const SITE = {
 } as const;
 
 export function siteUrl(): string {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  // NEXT_PUBLIC_SITE_URL wins. On Vercel, fall back to the production domain Vercel
+  // injects automatically, so the sitemap/canonicals never point at localhost.
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const raw = process.env.NEXT_PUBLIC_SITE_URL || (vercel ? `https://${vercel}` : "http://localhost:3000");
   return raw.replace(/\/+$/, "");
 }
 
