@@ -45,13 +45,26 @@ function toSummary(a: Article): ArticleSummary {
   };
 }
 
+/**
+ * Turns a Supabase error into a thrown Error. A missing table (PostgREST PGRST205 /
+ * Postgres 42P01) almost always means the schema migration was never run on the
+ * Supabase project the deployment points at, so say that instead of a bare message.
+ */
+function dbError(scope: string, error: { message: string; code?: string }): Error {
+  const missingTable = error.code === "PGRST205" || error.code === "42P01" || /could not find the table/i.test(error.message);
+  const hint = missingTable
+    ? " — the database schema is missing. Run supabase/migrations/*.sql and then supabase/seed.sql on the Supabase project in NEXT_PUBLIC_SUPABASE_URL (see docs/deployment-guide.md)."
+    : "";
+  return new Error(`${scope}: ${error.message}${hint}`);
+}
+
 const visibleFilter = () =>
   `status.eq.published,and(status.eq.scheduled,scheduled_date.lte.${new Date().toISOString()})`;
 
 export const getCategories = cache(async (): Promise<Category[]> => {
   if (contentSource() === "seed") return [...seedCategories].sort((a, b) => a.sort_order - b.sort_order);
   const { data, error } = await publicClient().from("categories").select("*").order("sort_order");
-  if (error) throw new Error(`categories: ${error.message}`);
+  if (error) throw dbError("categories", error);
   return data as Category[];
 });
 
@@ -69,7 +82,7 @@ export const getPublishedArticles = cache(async (limit = 100): Promise<ArticleSu
     .or(visibleFilter())
     .order("published_date", { ascending: false, nullsFirst: false })
     .limit(limit);
-  if (error) throw new Error(`articles: ${error.message}`);
+  if (error) throw dbError("articles", error);
   return data as ArticleSummary[];
 });
 
@@ -87,7 +100,7 @@ export const getArticleBySlug = cache(async (slug: string): Promise<Article | nu
     .eq("slug", slug)
     .or(visibleFilter())
     .maybeSingle();
-  if (error) throw new Error(`article: ${error.message}`);
+  if (error) throw dbError("article", error);
   return (data as Article) ?? null;
 });
 
@@ -125,7 +138,7 @@ export async function getComments(articleId: string): Promise<Comment[]> {
     .eq("article_id", articleId)
     .order("created_at", { ascending: false })
     .limit(200);
-  if (error) throw new Error(`comments: ${error.message}`);
+  if (error) throw dbError("comments", error);
   return data as Comment[];
 }
 
