@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/db-migrate.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -13,7 +13,8 @@
     "verify:migration": "node scripts/verify-migration.mjs",
     "verify:migration:db": "node scripts/verify-migration.mjs --db",
     "verify:routes": "node scripts/verify-routes.mjs",
-    "check": "npm run typecheck && npm run lint && npm test && npm run verify:migration && npm run build"
+    "check": "npm run typecheck && npm run lint && npm test && npm run verify:migration && npm run build",
+    "db:migrate": "node scripts/db-migrate.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -40,6 +41,7 @@
     "@types/sanitize-html": "^2.16.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "pg": "^8.23.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.0"

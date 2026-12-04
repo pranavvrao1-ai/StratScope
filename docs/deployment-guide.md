@@ -5,16 +5,9 @@ Target setup: **Supabase** (database, auth, storage) + **Vercel** (Next.js hosti
 ## 1. Create the Supabase project
 
 1. Create a project at supabase.com. Pick a region close to your readers.
-2. **Apply the schema.** Use either option:
-   - **Supabase CLI:**
-     ```bash
-     npx supabase link --project-ref <your-project-ref>
-     ```
-     ```bash
-     npx supabase db push
-     ```
-   - **SQL editor:** paste and run `supabase/migrations/20261113000000_initial_schema.sql`.
-3. **Load the migrated content:** run `supabase/seed.sql` in the SQL editor. It is idempotent, so running it again is safe.
+2. **Schema and content are applied automatically.** `npm run build` first runs `scripts/db-migrate.mjs`. On a Vercel **Production** build with `POSTGRES_URL_NON_POOLING` (set by the Vercel ↔ Supabase integration) or `DATABASE_URL`, it applies every file in `supabase/migrations/` and then `supabase/seed.sql`, once each, in order. Applied files are recorded in `app_private.schema_migrations`, so a later build never re-inserts content you deleted. Preview and local builds never touch the database unless `RUN_DB_MIGRATIONS=true`.
+   - **Manual alternative:** run the migration files in order, then `supabase/seed.sql`, in the SQL editor. The next Production build detects this and records them as applied.
+3. **New schema changes:** add a new timestamped file to `supabase/migrations/`. Never edit a file that has already been applied.
 4. **Verify the import record by record**, from your machine with the service-role key in `.env.local`:
    ```bash
    npm run verify:migration:db
@@ -25,7 +18,7 @@ Target setup: **Supabase** (database, auth, storage) + **Vercel** (Next.js hosti
    - Under Authentication → Providers → Email, **disable "Allow new users to sign up"**. Editors are invited only.
 6. **Create your administrator account:**
    1. Go to Authentication → Users → **Invite user**, enter your email and accept the invite. The link lands on `/auth/callback`; set a password through "Forgot password?" on `/login` if asked.
-   2. In the SQL editor, give yourself the admin role:
+   2. Give yourself the admin role. Either set `BOOTSTRAP_ADMIN_EMAILS=you@example.com` in Vercel and redeploy Production (only accounts whose email is **confirmed** are promoted), or run this in the SQL editor:
       ```sql
       update public.profiles set role = 'admin' where email = 'you@example.com';
       ```
