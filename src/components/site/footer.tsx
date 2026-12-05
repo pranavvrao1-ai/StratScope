@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Category } from "@/lib/content/types";
+import { agentDaemonLink } from "@/lib/ecosystem";
 
 export function Footer({ categories }: { categories: Category[] }) {
   const year = new Date().getFullYear();
@@ -14,6 +15,19 @@ export function Footer({ categories }: { categories: Category[] }) {
             An independent strategic intelligence and defense technology publication. Formulating clear architectural analysis of
             global defense capabilities through open-source collection.
           </p>
+          <a
+            href={agentDaemonLink()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-3 text-[10px] uppercase tracking-widest text-gray-500 transition-colors hover:text-gold"
+          >
+            <span aria-hidden="true" className="h-px w-6 bg-gold/50 transition-all group-hover:w-9 group-hover:bg-gold" />
+            <span>
+              Part of the <span className="text-gray-300 group-hover:text-gold">AgentDaemon</span> ecosystem
+            </span>
+            <span aria-hidden="true">↗</span>
+            <span className="sr-only">(opens agentdaemon.xyz in a new tab)</span>
+          </a>
           <p className="text-[10px] tracking-wider text-gray-600">© {year} STRATSCOPE. ALL RIGHTS RESERVED.</p>
         </div>
 
